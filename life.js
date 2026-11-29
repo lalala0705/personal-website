@@ -9,6 +9,7 @@ const lifeDialog=document.querySelector('#life-dialog'),lifeView=document.queryS
 let travelProvider=(travelMapConfig.serviceHost||travelMapConfig.securityJsCode)?'amap':'world';
 let travelExpanded=false;
 let lifeSpace='travel',lifeDemo=false,lifeSelection='',lifeFilter='all',lifePodcastTab='shows',lifeZoom=1;
+const tripContentTabs=new Map();
 const lifeEscape=escapeHtml;
 function lifeItems(key){return key==='trips'?lifeContent.trips:(lifeDemo?lifeExamples[key]:lifeContent[key]);}
 function lifeEmpty(title,body){return `<div class="life-empty"><h3>${title}</h3><p>${body}</p></div>`;}
@@ -32,7 +33,15 @@ function renderTripDetail(selected){
  const videoContent=videos.map(video=>`<figure class="trip-video"><video controls playsinline preload="none" poster="${lifeEscape(video.poster||'')}" aria-label="${lifeEscape(video.title||selected.title)}"><source src="${lifeEscape(video.src)}" type="video/mp4">你的浏览器暂不支持播放此视频。</video><figcaption>${lifeEscape(video.title||selected.title)}</figcaption></figure>`).join('');
  const photoContent=photos.length?'<div class="trip-photo-grid">'+photos.map(photo=>`<button class="trip-photo-button" data-life-photo="${lifeEscape(photo.src)}" data-life-photo-title="${lifeEscape(selected.title)}" data-life-photo-alt="${lifeEscape(photo.alt||selected.title)}" aria-label="放大旅行照片"><img src="${lifeEscape(photo.thumbnail||photo.src)}" alt="${lifeEscape(photo.alt||selected.title)}" loading="lazy"><span>放大照片 ↗</span></button>`).join('')+'</div>':videos.length?'':'<p class="trip-empty-note"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m8 5 1.5-2h5L16 5h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg></span>照片整理中，稍后补上。</p>';
  const guideContent=(selected.guide?`<p class="trip-guide">${lifeEscape(selected.guide)}</p>`:'')+(selected.itinerary?renderTripItinerary(selected.itinerary):selected.guide?'':'<p class="trip-empty-note"><span aria-hidden="true">✎</span>攻略与感受整理中，稍后补上。</p>');
- return `<div class="trip-detail-body"><div class="trip-detail-heading"><h4>这段旅程</h4></div><details class="trip-content-fold"><summary>攻略</summary><div class="trip-content-fold-body">${guideContent}</div></details><details class="trip-content-fold trip-media-fold"><summary>影像${photos.length?' · '+photos.length+' 张照片':''}${videos.length?' · '+videos.length+' 段视频':''}</summary><div class="trip-content-fold-body">${photoContent+videoContent}</div></details></div>`;
+ const active=tripContentTabs.get(selected.id)||'';
+ const guideId=`trip-guide-${selected.id}`,mediaId=`trip-media-${selected.id}`;
+ return `<div class="trip-detail-body"><div class="trip-detail-heading"><h4>这段旅程</h4><div class="life-small-tabs" role="group" aria-label="旅行记录内容"><button type="button" data-life-trip-tab="guide" aria-pressed="${active==='guide'}" aria-expanded="${active==='guide'}" aria-controls="${lifeEscape(guideId)}">攻略</button><button type="button" data-life-trip-tab="photos" aria-pressed="${active==='photos'}" aria-expanded="${active==='photos'}" aria-controls="${lifeEscape(mediaId)}">影像${photos.length?' · '+photos.length:''}</button></div></div><div id="${lifeEscape(guideId)}"${active==='guide'?'':' hidden'}>${active==='guide'?guideContent:''}</div><div id="${lifeEscape(mediaId)}"${active==='photos'?'':' hidden'}>${active==='photos'?photoContent+videoContent:''}</div></div>`;
+}
+function toggleTripContent(tab){
+ if(!lifeSelection||!['guide','photos'].includes(tab))return;
+ tripContentTabs.set(lifeSelection,tripContentTabs.get(lifeSelection)===tab?'':tab);
+ lifeView.querySelectorAll('video').forEach(video=>video.pause());
+ updateTravelDetail(tab);
 
 }
 function worldTripLayout(items){
@@ -99,6 +108,7 @@ document.querySelectorAll('[data-life-open]').forEach(b=>b.addEventListener('cli
 lifeDialog.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.lifeBook){openBookDetail(b.dataset.lifeBook);return;}
+ if(b.dataset.lifeTripTab){toggleTripContent(b.dataset.lifeTripTab);return;}
  if(b.hasAttribute('data-travel-expand')){travelExpanded=!travelExpanded;if(!travelExpanded&&lifeItems('trips').findIndex(trip=>trip.id===lifeSelection)>=4)lifeSelection=lifeItems('trips')[0]?.id||'';updateTravelDetail();lifeView.querySelector('[data-travel-expand]')?.focus({preventScroll:true});return;}
  if(b.dataset.lifeRecord){const id=b.dataset.lifeRecord;lifeSelection=lifeSelection===id?'':id;updateTravelDetail();lifeView.querySelector(`[data-life-record="${CSS.escape(id)}"]`)?.focus({preventScroll:true});if(travelProvider==='amap'&&lifeSelection)AmapTravel.focusTrip(lifeSelection);return;}
  if(b.dataset.travelProvider){travelProvider=b.dataset.travelProvider;renderLife();return;}
@@ -161,7 +171,6 @@ if('IntersectionObserver' in window){new IntersectionObserver(entries=>{
 }).observe(gramophoneCard);}
 document.addEventListener('visibilitychange',()=>{gramophoneCard.classList.toggle('motion-background',document.hidden);if(document.hidden)recordAudio.pause();});
 
-lifeView.addEventListener('toggle',event=>{const section=event.target;if(section.matches?.('.trip-media-fold')&&!section.open)section.querySelectorAll('video').forEach(video=>video.pause());},true);
 lifeDialog.addEventListener('close',()=>{AmapTravel.destroy();lifeView.querySelectorAll('video').forEach(video=>video.pause());});
 
 

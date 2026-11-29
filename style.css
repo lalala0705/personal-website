@@ -516,11 +516,3 @@ body:has(dialog[open]) .bill-assistant{visibility:hidden;pointer-events:none}
 .star-action-list p,.star-stage p {font-size:1rem;line-height:1.9;}
 @media(max-width:600px){.star-action-list .action-outcome{padding:10px 12px;}}
 
-.trip-content-fold{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.trip-content-fold>summary{position:relative;list-style:none;cursor:pointer;padding:13px 42px 13px 14px;font-size:14px;color:var(--green);line-height:1.6;background:#fffef9}
-.trip-content-fold>summary::-webkit-details-marker{display:none}
-.trip-content-fold>summary:after{content:'+';position:absolute;right:15px;top:11px;font-size:20px}
-.trip-content-fold[open]>summary:after{content:'−'}
-.trip-content-fold[open]>summary{border-bottom:1px solid var(--line)}
-.trip-content-fold-body{padding:14px}
-.trip-content-fold>summary:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
