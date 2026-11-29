@@ -506,3 +506,12 @@ body:has(dialog[open]) .bill-assistant{visibility:hidden;pointer-events:none}
 .star-project-preview{display:block;font-size:12px;font-weight:400;line-height:1.8;color:var(--muted);margin-top:7px}
 .star-project>summary:after{top:21px}
 @media(max-width:760px){.star-project-title{font-size:17px}.star-project-preview{font-size:12px}}
+
+
+/* 过程指标与对应行动一起呈现。 */
+/* 延续原网站视觉，仅增强过程数据的可读性。 */
+.star-action-list .action-outcome {margin-top:12px;padding:10px 14px;border-left:3px solid #496a54;background:#edf3e9;color:#25422d;font-size:1rem;line-height:1.8;}
+.star-action-list .action-outcome .text-highlight {color:#25422d;font-weight:650;}
+.star-action-list h5 {font-size:1.08rem;}
+.star-action-list p,.star-stage p {font-size:1rem;line-height:1.9;}
+@media(max-width:600px){.star-action-list .action-outcome{padding:10px 12px;}}
